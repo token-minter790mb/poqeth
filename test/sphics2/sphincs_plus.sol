@@ -66,10 +66,10 @@ set_pk: not found, verify: not found
     uint n = 32; // constant
     uint m = 32; // constant
     uint w = 4;
-    uint h = 19;
-    uint d = 9;
-    uint a = 31;
-    uint k = 7;
+    uint h = 16;
+    uint d = 6;
+    uint a = 25;
+    uint k = 9;
     bytes32 M = 0xffffffffffffffffffffffffffffffff00000000000000000000000000000000;
     uint t = 2 ** a;
 
