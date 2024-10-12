@@ -41,13 +41,13 @@ if __name__ == '__main__':
     
     # Define the file path for xmss.sol
     file_path = os.path.join(current_dir, 'xmss.sol')
-    for w in tqdm([4,16,256],desc='param w',leave=False):
+    for w in tqdm([4,16],desc='param w',leave=False):
         for h in tqdm(range(2,21,2),desc='param h',leave=False):
             with open(f'./xmss_data/w_{w}_h_{h}.csv', 'w', newline='') as csvfile:
                 csvwriter = csv.writer(csvfile)
                 # Write the header
                 csvwriter.writerow(['w','h','i', 'hex_value', 'set_pk', 'verify'])
-                for i in tqdm(range(100,151),desc='weight',leave=False):
+                for i in tqdm(range(100,157),desc='weight',leave=False):
                     # Create a binary string with i ones followed by (256-i) zeros
                     binary_string = '1' * i + '0' * (256 - i)
                     
