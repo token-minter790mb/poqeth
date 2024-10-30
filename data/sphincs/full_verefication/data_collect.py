@@ -8,24 +8,30 @@ from tqdm import tqdm
 script_dir = os.path.dirname(os.path.abspath(__file__))
 
 # Define the path to the Solidity file relative to the script's directory
-file_path = os.path.join(script_dir, 'sphincs_plus.sol')
+file_path = os.path.join(script_dir, '../../../test/sphincs/sphincs.sol')
 
 # Create the directory for storing the CSV file if it doesn't exist
-output_dir = os.path.join(script_dir, 'sphincs_data')
+output_dir = os.path.join(script_dir, '')
 os.makedirs(output_dir, exist_ok=True)
 
 # Define the path to the CSV file
 csv_file_path = os.path.join(output_dir, 'results.csv')
 
-# The range for each parameter
-h_range = range(1, 20)  # Example range for h
-d_range = range(2, 10)   # Example range for d
-a_range = range(1, 64)   # Example range for a
-k_range = range(1, 64)  # Example range for k
+# The range for each parameter (security 1 approximately)
+h_range =   range(63, 64)  
+d_range =   range(10, 20)   
+a_range =   range(12, 100)   
+k_range =   range(14, 60)  
+# the results.cvs range of arguments
+h_range = range(1, 20)  
+d_range = range(2, 10)  
+a_range = range(1, 64)  
+k_range = range(1, 64)  
 m_value = 32            # Example value for m (you can adjust this as needed)
-
+h_progress = None
 # Function to check the condition
 def check_condition(h, d, a, k, m):
+    #h_progress.write(str((k * a + 7) // 8 + (h - h // d + 7) // 8 + (h // d + 7) // 8))
     return (k * a + 7) // 8 + (h - h // d + 7) // 8 + (h // d + 7) // 8 == m
 
 # Function to modify the Solidity file
@@ -53,7 +59,7 @@ def modify_solidity_file(file_path, h, d, a, k, m):
 with open(csv_file_path, mode='w', newline='') as csv_file:
     csv_writer = csv.writer(csv_file)
     # Write the header row
-    csv_writer.writerow(['h', 'd', 'a', 'k', 'set_pk_max', 'naysayer_fors','naysayer_fors_hash','wots_hash_naysayer','wots_naysayer','xmss_naysayer','set_sign'])
+    csv_writer.writerow(['h', 'd', 'a', 'k', 'set_pk_max', 'verify_value'])
 
     # Set up progress bars
     h_progress = tqdm(total=len(h_range), desc="Processing h", position=0, leave=True)
@@ -71,39 +77,27 @@ with open(csv_file_path, mode='w', newline='') as csv_file:
                 for k in k_range:
                     k_progress.set_description(f"Processing k={k}")
                     if check_condition(h, d, a, k, m_value) and (h - h // d) > 0 and h > d:
+                        tqdm.write(f"h: {h}, d: {d}, a: {a}, k: {k}")
                         modify_solidity_file(file_path, h, d, a, k, m_value)
                         
                         # Execute the console command
-                        command = ["forge", "test", "--gas-report", "--via-ir", "-vvv", "--match-path", "test/sphincs_naysayer/sphincs_plus.sol"]
+                        command = ["forge", "test", "--gas-report", "--via-ir", "-vvv", "--match-path", "test/sphincs/sphincs.sol"]
                         result = subprocess.run(command, capture_output=True, text=True)
 
                         output = result.stdout
 
                         set_pk_max = re.search(r'set_pk\s+\|\s+\d+\s+\|\s+\d+\s+\|\s+\d+\s+\|\s+(\d+)', output)
-                        naysayer_fors = re.search(r'naysayer_fors\s+\|\s+\d+\s+\|\s+\d+\s+\|\s+\d+\s+\|\s+(\d+)', output)
-                        naysayer_fors_hash = re.search(r'naysayer_fors_hash\s+\|\s+\d+\s+\|\s+\d+\s+\|\s+\d+\s+\|\s+(\d+)', output)
-                        wots_hash_naysayer = re.search(r'wots_hash_naysayer\s+\|\s+\d+\s+\|\s+\d+\s+\|\s+\d+\s+\|\s+(\d+)', output)
-                        wots_naysayer = re.search(r'wots_naysayer\s+\|\s+\d+\s+\|\s+\d+\s+\|\s+\d+\s+\|\s+(\d+)', output)
-                        xmss_naysayer = re.search(r'xmss_naysayer\s+\|\s+\d+\s+\|\s+\d+\s+\|\s+\d+\s+\|\s+(\d+)', output)
-                        set_sign = re.search(r'set_sign\s+\|\s+\d+\s+\|\s+\d+\s+\|\s+\d+\s+\|\s+(\d+)', output)
+                        verify_value = re.search(r'verify\s+\|\s+(\d+)', output)
                         
-                                                # Extract values from the command output
+                        # Extract values from the command output
                         set_pk_max_value = set_pk_max.group(1) if set_pk_max else 'not found'
-                        naysayer_fors_value = naysayer_fors.group(1) if naysayer_fors else 'not found'
-                        naysayer_fors_hash_value = naysayer_fors_hash.group(1) if naysayer_fors_hash else 'not found'
-                        wots_hash_naysayer_value = wots_hash_naysayer.group(1) if wots_hash_naysayer else 'not found'
-                        wots_naysayer_value = wots_naysayer.group(1) if wots_naysayer else 'not found'
-                        xmss_naysayer_value = xmss_naysayer.group(1) if xmss_naysayer else 'not found'
-                        set_sign_value = set_sign.group(1) if set_sign else 'not found'
+                        verify_value_value = verify_value.group(1) if verify_value else 'not found'
 
                         # Write the result to the CSV file
-                        csv_writer.writerow([h, d, a, k, set_pk_max_value, naysayer_fors_value, naysayer_fors_hash_value, wots_hash_naysayer_value, wots_naysayer_value, xmss_naysayer_value, set_sign_value])
+                        csv_writer.writerow([h, d, a, k, set_pk_max_value, verify_value_value])
 
-                        # Print the result to the terminal
-                        h_progress .write(f"h: {h}, d: {d}, a: {a}, k: {k}")
-                        h_progress .write(f"set_pk_max: {set_pk_max_value}, naysayer_fors: {naysayer_fors_value}, naysayer_fors_hash: {naysayer_fors_hash_value}, wots_hash_naysayer: {wots_hash_naysayer_value}")
-                        h_progress .write(f"wots_naysayer: {wots_naysayer_value}, xmss_naysayer: {xmss_naysayer_value}, set_sign: {set_sign_value}")
-                        h_progress.write("_________________________________________________________")
+                        # Print the result above the progress bars
+                        tqdm.write(f"h: {h}, d: {d}, a: {a}, k: {k}\nset_pk: {set_pk_max_value}, verify: {verify_value_value}")
                 
                 a_progress.update(1)
                 k_progress.n = 0

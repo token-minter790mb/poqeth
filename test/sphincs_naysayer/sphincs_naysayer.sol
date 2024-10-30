@@ -54,10 +54,10 @@ contract TestSphincsPlusNaysayer is Test {
     uint n = 32; // constant
     uint m = 32; // constant
     uint w = 16;
-    uint h = 63;
-    uint d = 10;
-    uint a = 12;
-    uint k = 15;
+    uint h = 3;
+    uint d = 2;
+    uint a = 5;
+    uint k = 47;
     bytes32 M = 0xffffffffffffffffffffffffffffffff00000000000000000000000000000000;
     uint t = 2 ** a;
 

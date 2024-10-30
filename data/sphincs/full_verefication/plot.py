@@ -107,10 +107,10 @@ unique_d_values = sorted(df['d'].unique())
 unique_k_values = sorted(df['k'].unique())
 
 # Generate plots for each parameter
-#generate_plots('a', unique_a_values, 'h', 'd', 'k', '3d_scatter_plots_grid_a.png')
-#generate_plots('h', unique_h_values, 'a', 'd', 'k', '3d_scatter_plots_grid_h.png')
-#generate_plots('d', unique_d_values, 'a', 'h', 'k', '3d_scatter_plots_grid_d.png')
-#generate_plots('k', unique_k_values, 'a', 'h', 'd', '3d_scatter_plots_grid_k.png')
+generate_plots('a', unique_a_values, 'h', 'd', 'k', '3d_scatter_plots_grid_a.png')
+generate_plots('h', unique_h_values, 'a', 'd', 'k', '3d_scatter_plots_grid_h.png')
+generate_plots('d', unique_d_values, 'a', 'h', 'k', '3d_scatter_plots_grid_d.png')
+generate_plots('k', unique_k_values, 'a', 'h', 'd', '3d_scatter_plots_grid_k.png')
 
 
 generate_specific_d_plots('a', 'h', 'k', '3d_scatter_plots_d_2_8.png')

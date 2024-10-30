@@ -2,7 +2,7 @@ pragma solidity ^0.8.26;
 
 import {Test, console} from "forge-std/Test.sol";
 import "forge-std/console.sol";
-import {Sphincs_plus, ADRS} from "../../src/sphincs2/sphincs_plus.sol";
+import {Sphincs_plus, ADRS} from "../../src/sphincs/sphincs.sol";
 
 
 contract TestSphincsPlus is Test {
@@ -23,53 +23,14 @@ contract TestSphincsPlus is Test {
     uint32 WOTS_PRF = 5;
     uint32 FORS_PRF = 6;
 
-    /*
-    h: 3, d: 2, a: 20, k: 12
-set_pk: 66863, verify: 5324561
-h: 3, d: 2, a: 24, k: 10
-set_pk: 66863, verify: 5318275
-h: 3, d: 2, a: 26, k: 9
-set_pk: 66863, verify: 5232070
-
-set_pk: not found, verify: not found
-h: 3, d: 2, a: 34, k: 7
-set_pk: not found, verify: not found
-h: 3, d: 2, a: 39, k: 6
-set_pk: not found, verify: not found
-h: 3, d: 2, a: 40, k: 6
-set_pk: not found, verify: not found
-h: 3, d: 2, a: 47, k: 5
-set_pk: not found, verify: not found
-h: 3, d: 2, a: 48, k: 5
-set_pk: not found, verify: not found
-h: 3, d: 2, a: 59, k: 4
-set_pk: not found, verify: not found
-h: 3, d: 2, a: 60, k: 4
-set_pk: not found, verify: not found
-set_pk: not found, verify: not found
-h: 4, d: 2, a: 34, k: 7
-set_pk: not found, verify: not found
-h: 4, d: 2, a: 39, k: 6
-set_pk: not found, verify: not found
-h: 4, d: 2, a: 40, k: 6
-set_pk: not found, verify: not found
-h: 4, d: 2, a: 47, k: 5
-set_pk: not found, verify: not found
-h: 4, d: 2, a: 48, k: 5
-set_pk: not found, verify: not found
-h: 4, d: 2, a: 59, k: 4
-set_pk: not found, verify: not found
-h: 4, d: 2, a: 60, k: 4
-set_pk: not found, verify: not found
-*/
 
     uint n = 32; // constant
     uint m = 32; // constant
     uint w = 4;
-    uint h = 63;
-    uint d = 10;
-    uint a = 12;
-    uint k = 15;
+    uint h = 3;
+    uint d = 2;
+    uint a = 4;
+    uint k = 60;
     bytes32 M = 0xffffffffffffffffffffffffffffffff00000000000000000000000000000000;
     uint t = 2 ** a;
 
@@ -253,7 +214,7 @@ set_pk: not found, verify: not found
     function xmss_sign(bytes32 M, bytes32 SKseed, uint32 idx, bytes32 PKseed, ADRS adrs)public returns(Sphincs_plus.XMSS_SIG memory){
         bytes32[] memory AUTH = new bytes32[](h/d);
         for (uint j = 0; j < h/d; j++ ) {
-    uint k = 45;
+    uint k = 60;
             AUTH[j] = treehash(k*(2**j),j, adrs);
         }
         adrs.setType(WOTS_HASH);
